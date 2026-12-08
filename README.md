@@ -2,7 +2,7 @@
 
 Pipeline automatizado en Python orientado a **decisión financiera y gestión de costos empresariales** en Uruguay y la región: combina mercado internacional (`yfinance`) con datos oficiales del **Banco Central del Uruguay (UI y BRL/UYU)**, detección estadística de anomalías (`Z-Score`), alertas accionables, histórico en CSV y un **simulador interactivo de impacto en márgenes**.
 
-*Última actualización automática: **2026-12-05 02:58 UTC***
+*Última actualización automática: **2026-12-08 07:11 UTC***
 
 > **📊 Versión interactiva + Simulador de Márgenes:** abrí [`docs/index.html`](./docs/index.html) (o activá **GitHub Pages → `/docs`** en este repositorio).  
 > **📁 Histórico para Excel / Power BI:** [`data/macro_history.csv`](./data/macro_history.csv)
@@ -10,31 +10,30 @@ Pipeline automatizado en Python orientado a **decisión financiera y gestión de
 ---
 
 ## 📝 Morning Brief Ejecutivo
-- **Frente cambiario UY/Brasil:** `USD/UYU` cerró en **41.23** (+0.29% 1D | +5.61% YTD | pos. 52S: 100%) y el cruce bilateral **BRL/UYU** en **7.61** (+1.92% YTD), frente a un dólar global (**DXY**) en **+6.73% YTD**.
-- **Costos locales vs. Dólar:** la **UI (BCU)** acumula **+4.74% YTD** vs. **+5.61% YTD** del `USD/UYU` (brecha real **+0.87 p.p.**, dólar por encima de la inflación medida en UI).
-- **Drivers globales (financiamiento y energía):** Tasa US 10Y en **5.02%** (+85.9 bps YTD) • WTI en **$83.07** (+44.67% YTD) • Oro en **$3820.1** (-12.00% YTD).
-- **Alertas activas (4):** USD/UYU en máximo anual (100% del rango 52S); USD/ARS en máximo anual (100% del rango 52S); DXY en máximo anual (98% del rango 52S).
+- **Frente cambiario UY/Brasil:** `USD/UYU` cerró en **41.14** (+0.00% 1D | +5.37% YTD | pos. 52S: 98%) y el cruce bilateral **BRL/UYU** en **7.55** (+1.11% YTD), frente a un dólar global (**DXY**) en **+6.47% YTD**.
+- **Costos locales vs. Dólar:** la **UI (BCU)** acumula **+4.79% YTD** vs. **+5.37% YTD** del `USD/UYU` (brecha real **+0.58 p.p.**, dólar por encima de la inflación medida en UI).
+- **Drivers globales (financiamiento y energía):** Tasa US 10Y en **5.00%** (+84.1 bps YTD) • WTI en **$81.04** (+41.14% YTD) • Oro en **$3812.0** (-12.19% YTD).
+- **Alertas activas (3):** USD/ARS en máximo anual (99% del rango 52S); Presión semanal acumulada en WTI Oil (-6.21% en 5D); Presión semanal acumulada en Gold (+5.08% en 5D).
 
 ## 🚨 Radar de Alertas del Día
-- **[HIGH] USD/UYU en máximo anual (100% del rango 52S):** Cierre en 41.23 (+5.61% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
-- **[HIGH] USD/ARS en máximo anual (100% del rango 52S):** Cierre en 1617.41 (+11.43% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
-- **[HIGH] DXY en máximo anual (98% del rango 52S):** Cierre en 104.9 (+6.73% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
-- **[MEDIUM] Movimiento diario atípico en USD/BRL (+1.26%):** Desvío de +1.0σ respecto a su volatilidad de últimos 20 días hábiles. *(Validar si responde a shock global (DXY/US 10Y) o evento puntual antes de fijar precio.)*
+- **[HIGH] USD/ARS en máximo anual (99% del rango 52S):** Cierre en 1621.0 (+11.68% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
+- **[MEDIUM] Presión semanal acumulada en WTI Oil (-6.21% en 5D):** Volatilidad 20D actual: 35.9%. *(Monitorear impacto en capital de trabajo y márgenes de la semana.)*
+- **[MEDIUM] Presión semanal acumulada en Gold (+5.08% en 5D):** Volatilidad 20D actual: 33.1%. *(Monitorear impacto en capital de trabajo y márgenes de la semana.)*
 
 ---
 
 ## 📊 Resumen de Mercado
-| Activo       | Unidad        |    Último | Var 1D   | Var 5D   | YTD       | 1A        | Vol 20D   | Z-Score 1D   | Rango 52S                |
-|:-------------|:--------------|----------:|:---------|:---------|:----------|:----------|:----------|:-------------|:-------------------------|
-| USD/UYU      | UYU           |   41.23   | +0.29%   | +1.53%   | +5.61%    | +5.59%    | 3.0%      | +1.0σ        | 37.45 – 41.23 (100%)     |
-| USD/BRL      | BRL           |    5.66   | +1.26%   | +0.15%   | +3.33%    | +6.64%    | 18.8%     | +1.0σ        | 4.91 – 5.95 (72%)        |
-| BRL/UYU      | UYU/BRL       |    7.61   | +0.86%   | +0.22%   | +1.92%    | +0.33%    | 23.0%     | +0.8σ        | 7.19 – 8.38 (35%)        |
-| USD/ARS      | ARS (Oficial) | 1617.41   | +0.09%   | +1.01%   | +11.43%   | +11.32%   | 15.4%     | -0.1σ        | 1354.73 – 1617.41 (100%) |
-| UI (BCU)     | UYU/UI        |    6.7277 | +0.02%   | +0.14%   | +4.74%    | +4.87%    | 0.3%      | n/a          | 6.42 – 6.73 (100%)       |
-| DXY          | Índice        |  104.9    | -0.14%   | +0.85%   | +6.73%    | +5.97%    | 5.2%      | -0.9σ        | 96.22 – 105.04 (98%)     |
-| WTI Oil      | USD/bbl       |   83.07   | -1.53%   | -0.01%   | +44.67%   | +39.22%   | 38.5%     | -0.5σ        | 55.27 – 112.95 (48%)     |
-| Gold         | USD/oz        | 3820.1    | +1.30%   | +4.96%   | -12.00%   | -9.97%    | 34.2%     | +0.8σ        | 3515.40 – 5318.40 (17%)  |
-| US 10Y Yield | % anual       |    5.02   | -5.4 bps | +8.6 bps | +85.9 bps | +91.4 bps | 6.5 bps/d | -1.0σ        | 3.96 – 5.31 (79%)        |
+| Activo       | Unidad        |    Último | Var 1D   | Var 5D   | YTD       | 1A        | Vol 20D   | Z-Score 1D   | Rango 52S               |
+|:-------------|:--------------|----------:|:---------|:---------|:----------|:----------|:----------|:-------------|:------------------------|
+| USD/UYU      | UYU           |   41.14   | +0.00%   | +0.55%   | +5.37%    | +5.01%    | 3.2%      | -0.4σ        | 37.45 – 41.23 (98%)     |
+| USD/BRL      | BRL           |    5.68   | -0.32%   | +2.07%   | +3.77%    | +4.49%    | 18.9%     | -0.4σ        | 4.91 – 5.95 (75%)       |
+| BRL/UYU      | UYU/BRL       |    7.55   | +0.00%   | +2.21%   | +1.11%    | -0.97%    | 22.6%     | +0.2σ        | 7.19 – 8.38 (30%)       |
+| USD/ARS      | ARS (Oficial) | 1621      | -0.09%   | +0.68%   | +11.68%   | +13.04%   | 15.4%     | -0.4σ        | 1354.73 – 1622.51 (99%) |
+| UI (BCU)     | UYU/UI        |    6.7311 | +0.01%   | +0.11%   | +4.79%    | +4.90%    | 0.2%      | n/a          | 6.42 – 6.73 (100%)      |
+| DXY          | Índice        |  104.64   | +0.00%   | -0.07%   | +6.47%    | +5.60%    | 4.3%      | -0.5σ        | 96.22 – 105.04 (95%)    |
+| WTI Oil      | USD/bbl       |   81.04   | -0.67%   | -6.21%   | +41.14%   | +37.64%   | 35.9%     | -0.2σ        | 55.27 – 112.95 (45%)    |
+| Gold         | USD/oz        | 3812      | +0.72%   | +5.08%   | -12.19%   | -9.62%    | 33.1%     | +0.5σ        | 3515.40 – 5318.40 (16%) |
+| US 10Y Yield | % anual       |    5      | +0.0 bps | -5.0 bps | +84.1 bps | +83.2 bps | 6.0 bps/d | -0.1σ        | 3.96 – 5.31 (77%)       |
 
 ## 📈 Tablero Ejecutivo (4 Vistas)
 ![Dashboard Macro](./output/macro_dashboard.png)
