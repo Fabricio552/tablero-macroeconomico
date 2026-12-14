@@ -1,8 +1,8 @@
 name: Actualizar Tablero Macroeconómico
 
 on:
-  schedule:
-    - cron: '30 21 * * 1-5'
+  # Disparado puntualmente Lun–Vie ~18:30 UY desde Google Apps Script vía API (workflow_dispatch)
+  # para evitar las demoras de cola del `schedule` cron de GitHub Actions.
   workflow_dispatch:
 
 permissions:

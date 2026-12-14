@@ -418,6 +418,19 @@ def test_generate_interactive_dashboard_includes_explanations_and_simulator_help
     assert 'id="open-metrics-help-btn"' in content
     assert 'id="help-dialog"' in content
     assert 'id="sim-live-breakdown"' in content
+    assert 'id="sim-stress-box"' in content
+    assert 'id="kpi-cash"' in content
+    assert 'id="kpi-breakeven"' in content
+    assert 'id="view-overview"' in content
+    assert 'id="view-charts"' in content
+    assert 'id="view-simulator"' in content
+    assert 'class="kpi-strip"' in content
+    assert 'class="r52-track"' in content
+    assert "TCR Real (USD" in content
+    assert '"spot": 40.77' in content
     assert "Z-Score 1D" in content
     assert "Vol 20D" in content
     assert "Rango 52S" in content
+    assert "Fecha;USD/UYU;USD/BRL;" in content
+    assert "40,7700" in content
+    assert 'new Blob(["\\uFEFF" + CSV_TEXT]' in content
