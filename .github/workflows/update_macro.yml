@@ -1,8 +1,6 @@
 name: Actualizar Tablero Macroeconómico
 
 on:
-  schedule:
-    - cron: '30 21 * * 1-5'
   workflow_dispatch:
 
 permissions:
