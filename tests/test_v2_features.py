@@ -1,19 +1,26 @@
+from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 import pytest
 
 from src.analyze import (
+    build_weekly_summary,
     compute_correlations,
     compute_summary_metrics,
     detect_alerts,
     format_email_report,
     format_whatsapp_report,
     generate_morning_brief,
+    parse_custom_alert_rules,
     save_history_snapshot,
     send_optional_alerts,
 )
 from src.extract import (
+    SOYBEAN_CENTS_BU_TO_USD_TON,
+    _extract_close_frame,
     enrich_with_local_macro,
+    filter_business_days,
+    parse_argentina_dollar_series,
     parse_datos_uruguay_series,
     sanitize_isolated_spikes,
 )
@@ -61,6 +68,60 @@ def test_enrich_with_local_macro_uses_bcu_and_falls_back_to_cross():
     assert "Cruce derivado" in sources["brl_uyu"]
     assert "BCU" in sources["ui_bcu"]
     assert enriched["BRL/UYU"].iloc[-1] == pytest.approx(40.5 / 5.5)
+
+
+def test_soybeans_conversion_ur_monthly_alignment_and_argentina_mep_blue():
+    # 1) ZS=F converts US cents/bu -> USD/t cleanly
+    dates = pd.bdate_range("2026-01-05", periods=25)
+    cols = pd.MultiIndex.from_product([["Close"], ["UYU=X", "BRL=X", "ZS=F"]], names=["Price", "Ticker"])
+    raw = pd.DataFrame(
+        np.column_stack([
+            np.linspace(39.0, 40.5, 25),
+            np.linspace(5.4, 5.6, 25),
+            np.full(25, 1200.0),
+        ]),
+        index=dates,
+        columns=cols,
+    )
+    close_df = _extract_close_frame(raw)
+    assert "Soja" in close_df.columns
+    assert close_df["Soja"].iloc[-1] == pytest.approx(1200.0 * SOYBEAN_CENTS_BU_TO_USD_TON)
+
+    # 2) Monthly UR BCU aligns across daily business dates + AR MEP/Blue parsed and enriched
+    def fake_bcu(url: str, name: str, limit: int = 350) -> pd.Series:
+        if "/ur" in url:
+            return pd.Series(
+                [1940.0, 1951.01],
+                index=pd.to_datetime(["2026-01-01", "2026-02-01"]),
+                name=name,
+            )
+        if "/ui" in url:
+            return pd.Series(np.linspace(6.40, 6.45, 25), index=dates, name=name)
+        return pd.Series(dtype=float, name=name)
+
+    def fake_ar(url: str, name: str) -> pd.Series:
+        records = [
+            {"casa": "bolsa" if "bolsa" in url else "blue", "compra": 1600.0, "venta": 1650.0 + i, "fecha": d.strftime("%Y-%m-%d")}
+            for i, d in enumerate(dates)
+        ]
+        return parse_argentina_dollar_series(records, name=name)
+
+    enriched, sources = enrich_with_local_macro(close_df, bcu_fetcher=fake_bcu, ar_fetcher=fake_ar)
+    assert "UR (BCU)" in enriched.columns
+    assert "USD/ARS MEP" in enriched.columns
+    assert "USD/ARS Blue" in enriched.columns
+    assert enriched["UR (BCU)"].iloc[0] == pytest.approx(1940.0)
+    assert enriched["UR (BCU)"].iloc[-1] == pytest.approx(1951.01)
+    assert "ArgentinaDatos" in sources["ar_fx"]
+
+    # UR (BCU) excluded from market correlations and formatted with 2 decimals
+    corr = compute_correlations(enriched, window=20)
+    assert "UR (BCU)" not in corr.columns
+    assert "Soja" in corr.columns
+    summary = compute_summary_metrics(enriched).set_index("Activo")
+    assert summary.loc["UR (BCU)", "Z-Score 1D"] == "n/a"
+    assert int(summary.loc["UR (BCU)", "decimals"]) == 2
+    assert int(summary.loc["UI (BCU)", "decimals"]) == 4
 
 
 def test_correlations_exclude_non_market_ui_index():
@@ -123,12 +184,61 @@ def test_save_history_snapshot_merges_without_duplicates(tmp_path):
     assert merged.loc[pd.Timestamp("2026-11-25"), "USD/UYU"] == pytest.approx(40.5)
 
 
+def test_filter_business_days_drops_weekends_future_utc_and_incomplete_tail():
+    dates = pd.to_datetime(
+        [
+            "2026-12-10",  # Thu - complete
+            "2026-12-11",  # Fri - complete
+            "2026-12-12",  # Sat - weekend
+            "2026-12-13",  # Sun - weekend futures open
+            "2026-12-14",  # Mon - incomplete trailing (only 1 of 4 valid)
+            "2026-12-15",  # Tue - next UTC day leak
+        ]
+    )
+    df = pd.DataFrame(
+        {
+            "USD/UYU": [41.54, 41.51, 41.51, np.nan, np.nan, np.nan],
+            "USD/BRL": [5.68, 5.77, np.nan, np.nan, 5.74, 5.75],
+            "DXY": [105.67, 105.51, np.nan, 105.53, np.nan, np.nan],
+            "WTI Oil": [81.91, 77.20, np.nan, 77.69, np.nan, np.nan],
+        },
+        index=dates,
+    )
+    uy_night = datetime(2026, 12, 14, 23, 30, tzinfo=timezone(timedelta(hours=-3)))
+    cleaned = filter_business_days(df, as_of_uy=uy_night, min_market_coverage=0.5)
+    assert list(cleaned.index.strftime("%Y-%m-%d")) == ["2026-12-10", "2026-12-11"]
+
+    # When Monday IS complete (>= 50% valid), keep Monday and still cut Tuesday + weekend
+    df.loc[pd.Timestamp("2026-12-14"), ["USD/UYU", "DXY", "WTI Oil"]] = [41.56, 105.95, 77.31]
+    cleaned_complete = filter_business_days(df, as_of_uy=uy_night, min_market_coverage=0.5)
+    assert list(cleaned_complete.index.strftime("%Y-%m-%d")) == ["2026-12-10", "2026-12-11", "2026-12-14"]
+
+
+def test_save_history_snapshot_scrubs_weekends_and_future_rows(tmp_path):
+    csv_path = tmp_path / "data" / "macro_history.csv"
+    dirty = pd.DataFrame(
+        {"USD/UYU": [41.51, 41.51, 41.56, 41.56]},
+        index=pd.to_datetime(["2026-12-11", "2026-12-13", "2026-12-14", "2026-12-15"]),
+    )
+    dirty.index.name = "Date"
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    dirty.to_csv(csv_path)
+
+    fresh = pd.DataFrame(
+        {"USD/UYU": [41.51, 41.56]},
+        index=pd.to_datetime(["2026-12-11", "2026-12-14"]),
+    )
+    merged = save_history_snapshot(fresh, str(csv_path), max_date=fresh.index.max())
+    assert list(merged.index.strftime("%Y-%m-%d")) == ["2026-12-11", "2026-12-14"]
+
+
 def _clear_notification_env(monkeypatch):
     for var in (
         "SLACK_WEBHOOK_URL",
         "TELEGRAM_BOT_TOKEN",
         "TELEGRAM_CHAT_ID",
         "DASHBOARD_URL",
+        "CUSTOM_ALERT_RULES",
         "GITHUB_REPOSITORY",
         "EMAIL_FROM",
         "EMAIL_PASSWORD",
@@ -316,6 +426,71 @@ def test_format_email_report_renders_table_html_and_cid():
     assert "6.7172" in html_body
     assert "cid:chart123@tablero.local" in html_body
     assert "https://fabricio552.github.io/tablero-macroeconomico/" in html_body
+    assert "[CIERRE SEMANAL]" not in subject
+
+
+def test_custom_price_alert_rules_trigger_and_prioritize(monkeypatch):
+    parsed = parse_custom_alert_rules(
+        "usd/uyu >= 41,00 | Techo Q4; BRL/UYU <= 7.60\nmalformed_rule; WTI Oil > 120"
+    )
+    assert len(parsed) == 3
+    assert parsed[0] == {"asset": "usd/uyu", "op": ">=", "threshold": 41.0, "label": "Techo Q4"}
+
+    dates = pd.bdate_range("2026-11-01", periods=10)
+    df = pd.DataFrame(
+        {
+            "USD/UYU": np.linspace(40.0, 41.50, 10),
+            "BRL/UYU": np.linspace(7.80, 7.45, 10),
+            "WTI Oil": np.linspace(80.0, 82.0, 10),
+        },
+        index=dates,
+    )
+    summary = compute_summary_metrics(df)
+    monkeypatch.setenv("CUSTOM_ALERT_RULES", "usd/uyu >= 41,00 | Techo Q4; BRL/UYU <= 7.50; WTI Oil >= 95")
+
+    alerts = detect_alerts(summary)
+    assert alerts[0]["severity"] == "high"
+    assert "Objetivo alcanzado: USD/UYU >= 41.00 (Techo Q4)" in alerts[0]["title"]
+    titles = " | ".join(a["title"] for a in alerts)
+    assert "Objetivo alcanzado: BRL/UYU <= 7.50" in titles
+    assert "WTI Oil >= 95" not in titles
+
+
+def test_friday_weekly_summary_included_in_email_report():
+    dates = pd.bdate_range("2026-12-01", periods=14)
+    df = pd.DataFrame(
+        {
+            "USD/UYU": np.linspace(40.5, 41.8, 14),
+            "BRL/UYU": np.linspace(7.6, 7.4, 14),
+            "UI (BCU)": np.linspace(6.70, 6.74, 14),
+            "WTI Oil": np.linspace(86.0, 77.0, 14),
+            "US 10Y Yield": np.linspace(5.05, 4.86, 14),
+        },
+        index=dates,
+    )
+    summary = compute_summary_metrics(df)
+    alerts = detect_alerts(summary, custom_rules="")
+    brief = generate_morning_brief(summary, alerts)
+
+    # Monday 2026-12-14 -> no weekly summary
+    assert build_weekly_summary(summary, "2026-12-14") is None
+
+    # Friday 2026-12-18 -> weekly edition active
+    wk = build_weekly_summary(summary, "2026-12-18")
+    assert wk is not None
+    assert wk["top_gainer"][0] == "USD/UYU"
+    assert wk["top_loser"][0] == "WTI Oil"
+
+    subj_fri, plain_fri, html_fri = format_email_report(
+        alerts=alerts,
+        brief=brief,
+        date_str="2026-12-18",
+        summary_df=summary,
+    )
+    assert "[CIERRE SEMANAL" in subj_fri
+    assert "BALANCE DE LA SEMANA (2026-12-18)" in plain_fri
+    assert "Balance de la semana (cierre viernes 2026-12-18)" in html_fri
+    assert "brecha semanal" in html_fri
 
 
 def test_send_optional_alerts_email_gmail_ssl_and_starttls_with_chart(monkeypatch, tmp_path):
@@ -434,3 +609,24 @@ def test_generate_interactive_dashboard_includes_explanations_and_simulator_help
     assert "Fecha;USD/UYU;USD/BRL;" in content
     assert "40,7700" in content
     assert 'new Blob(["\\uFEFF" + CSV_TEXT]' in content
+    assert content.count('id="sim-history-chart"') == 1
+    assert 'id="reset-sim-btn"' in content
+    assert 'id="sim-saved-pill"' in content
+    assert 'const SIM_STORAGE_KEY = "macro_sim_profile_v1";' in content
+    assert "const SIM_SERIES = " in content
+    assert "window.Plotly.react" in content
+    assert 'id="print-pdf-btn"' in content
+    assert 'id="print-sim-summary"' in content
+    assert "@media print" in content
+    assert "window.print()" in content
+
+
+def test_modular_imports_and_backward_compatibility():
+    from src import analyze, charts_static, dashboard_web, extract, notify, report
+
+    assert report.generate_chart is charts_static.generate_chart
+    assert report.generate_interactive_dashboard is dashboard_web.generate_interactive_dashboard
+    assert report.send_optional_alerts is notify.send_optional_alerts
+    assert analyze.format_email_report is notify.format_email_report
+    assert analyze.build_weekly_summary is notify.build_weekly_summary
+    assert hasattr(extract, "filter_business_days")
