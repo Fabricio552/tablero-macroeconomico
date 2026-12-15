@@ -609,19 +609,13 @@ def generate_interactive_dashboard(
         )
     fig_fx.add_hline(y=0, line_dash="dot", line_color="#cbd5e1", line_width=1.1)
     fig_fx.update_layout(
-        title=dict(
-            text="<b>Presión cambiaria y UI BCU</b> <span style='color:#64748b;font-size:12px;'>(% acum. 1A)</span>",
-            x=0.0,
-            y=0.97,
-            yanchor="top",
-            font=dict(size=14),
-        ),
+        title=None,
         font=chart_font,
         template="plotly_white",
-        height=430,
-        margin=dict(t=116, l=56, r=16, b=42),
+        height=428,
+        margin=dict(t=42, l=56, r=16, b=112),
         hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.13, xanchor="left", x=0.0, font=dict(size=11)),
+        legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="left", x=0.0, font=dict(size=11)),
         xaxis=dict(
             rangeselector=dict(
                 buttons=range_buttons,
@@ -630,7 +624,8 @@ def generate_interactive_dashboard(
                 bordercolor="#e2e8f0",
                 borderwidth=1,
                 font=dict(size=11),
-                y=1.01,
+                y=1.03,
+                yanchor="bottom",
             ),
             showgrid=False,
             ticklabelstandoff=6,
@@ -695,19 +690,13 @@ def generate_interactive_dashboard(
 
     fig_drv.add_hline(y=0, line_dash="dot", line_color="#cbd5e1", line_width=1.1, secondary_y=False)
     fig_drv.update_layout(
-        title=dict(
-            text="<b>Commodities y tasa US 10Y</b> <span style='color:#64748b;font-size:12px;'>(% acum. / % anual)</span>",
-            x=0.0,
-            y=0.97,
-            yanchor="top",
-            font=dict(size=14),
-        ),
+        title=None,
         font=chart_font,
         template="plotly_white",
-        height=430,
-        margin=dict(t=116, l=56, r=54, b=42),
+        height=428,
+        margin=dict(t=42, l=56, r=54, b=112),
         hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.13, xanchor="left", x=0.0, font=dict(size=11)),
+        legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="left", x=0.0, font=dict(size=11)),
         xaxis=dict(
             rangeselector=dict(
                 buttons=range_buttons,
@@ -716,7 +705,8 @@ def generate_interactive_dashboard(
                 bordercolor="#e2e8f0",
                 borderwidth=1,
                 font=dict(size=11),
-                y=1.01,
+                y=1.03,
+                yanchor="bottom",
             ),
             showgrid=False,
             ticklabelstandoff=6,
@@ -820,13 +810,7 @@ def generate_interactive_dashboard(
         rate_note = f"US 10Y: {r0['Último']:.2f}% ({r0['YTD']} YTD)"
 
     fig_bar.update_layout(
-        title=dict(
-            text=f"<b>Ranking por horizonte</b> <span style='color:#64748b;font-size:12px;'>({rate_note})</span>",
-            x=0.0,
-            y=0.97,
-            yanchor="top",
-            font=dict(size=14),
-        ),
+        title=None,
         font=chart_font,
         updatemenus=[
             dict(
@@ -834,9 +818,9 @@ def generate_interactive_dashboard(
                 direction="right",
                 active=0,
                 x=0.0,
-                y=1.13,
+                y=1.04,
                 xanchor="left",
-                yanchor="top",
+                yanchor="bottom",
                 bgcolor="#f8fafc",
                 bordercolor="#e2e8f0",
                 font=dict(size=11),
@@ -844,8 +828,8 @@ def generate_interactive_dashboard(
             )
         ],
         template="plotly_white",
-        height=430,
-        margin=dict(t=100, l=92, r=24, b=40),
+        height=396,
+        margin=dict(t=48, l=92, r=24, b=38),
         xaxis=dict(range=horizon_ranges[0], ticksuffix="%", gridcolor="#f1f5f9", ticklabelstandoff=6),
         yaxis=dict(ticklabelstandoff=8, automargin=True),
     )
@@ -867,17 +851,11 @@ def generate_interactive_dashboard(
         )
     )
     fig_corr.update_layout(
-        title=dict(
-            text="<b>Correlación diaria</b> <span style='color:#64748b;font-size:12px;'>(60 días hábiles · sin UI)</span>",
-            x=0.0,
-            y=0.97,
-            yanchor="top",
-            font=dict(size=14),
-        ),
+        title=None,
         font=chart_font,
         template="plotly_white",
-        height=430,
-        margin=dict(t=70, l=92, r=56, b=72),
+        height=396,
+        margin=dict(t=16, l=92, r=56, b=72),
         xaxis=dict(tickangle=-30, ticklabelstandoff=6, automargin=True),
         yaxis=dict(autorange="reversed", ticklabelstandoff=8, automargin=True),
     )
@@ -1109,7 +1087,27 @@ def generate_interactive_dashboard(
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }}
-    .chart-card {{ padding: 14px 16px; overflow: hidden; }}
+    .chart-card {{ padding: 14px 16px 12px; overflow: hidden; }}
+    .chart-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }}
+    .chart-head h3 {{
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }}
+    .chart-sub {{
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-weight: 500;
+    }}
 
     /* Brief & Minimal Alerts */
     .brief-list {{
@@ -1523,10 +1521,22 @@ def generate_interactive_dashboard(
 
     <div id="view-charts" class="view-panel" hidden>
       <section class="charts-grid">
-        <div class="card chart-card">{div_fx}</div>
-        <div class="card chart-card">{div_drv}</div>
-        <div class="card chart-card">{div_bar}</div>
-        <div class="card chart-card">{div_corr}</div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Presión cambiaria y UI BCU</h3><span class="chart-sub">% acum. 1A</span></div>
+          {div_fx}
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Commodities y tasa US 10Y</h3><span class="chart-sub">% acum. / % anual</span></div>
+          {div_drv}
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Ranking por horizonte</h3><span class="chart-sub">{html.escape(rate_note)}</span></div>
+          {div_bar}
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Correlación diaria</h3><span class="chart-sub">60 días hábiles · sin UI</span></div>
+          {div_corr}
+        </div>
       </section>
     </div>
 
