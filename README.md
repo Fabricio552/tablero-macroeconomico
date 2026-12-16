@@ -2,7 +2,7 @@
 
 Pipeline automatizado en Python orientado a **decisión financiera y gestión de costos empresariales** en Uruguay y la región: combina mercado internacional (`yfinance`, incluida **Soja en USD/t**), datos oficiales del **Banco Central del Uruguay (USD/UYU, BRL/UYU, UI y UR)** y **dólar financiero argentino (MEP / Blue)**, con detección de anomalías (`Z-Score`), alertas por precio objetivo, histórico en CSV, vista **Imprimir / PDF** y un **simulador interactivo de márgenes y caja** con evolución histórica de 12 meses.
 
-*Última actualización automática: **2026-12-16 15:40 UTC***
+*Última actualización automática: **2026-12-16 16:44 UTC***
 
 > **📊 Versión interactiva + Simulador de Márgenes:** abrí [`docs/index.html`](./docs/index.html) (o visitá GitHub Pages).  
 > **📁 Histórico para Excel / Power BI:** [`data/macro_history.csv`](./data/macro_history.csv)
@@ -10,16 +10,16 @@ Pipeline automatizado en Python orientado a **decisión financiera y gestión de
 ---
 
 ## 📝 Morning Brief Ejecutivo
-- **Frente cambiario UY/Región:** `USD/UYU` cerró en **41.81** (+0.00% 1D | +7.08% YTD | pos. 52S: 100%) y el cruce bilateral **BRL/UYU** en **7.6** (+1.82% YTD), frente a un dólar global (**DXY**) en **+8.28% YTD** (Argentina MEP **1673**, brecha **+3.2%** vs. oficial).
+- **Frente cambiario UY/Región:** `USD/UYU` cerró en **41.81** (+0.00% 1D | +7.08% YTD | pos. 52S: 100%) y el cruce bilateral **BRL/UYU** en **7.6** (+1.82% YTD), frente a un dólar global (**DXY**) en **+8.44% YTD** (Argentina MEP **1673**, brecha **+3.2%** vs. oficial).
 - **Costos locales vs. Dólar:** la **UI (BCU)** acumula **+4.87% YTD** vs. **+7.08% YTD** del `USD/UYU` (brecha real **+2.21 p.p.**, dólar por encima de la inflación medida en UI) · `UR (BCU)` en **1951.01** (+5.94% YTD).
-- **Drivers globales (tasas y commodities):** Tasa US 10Y en **4.88%** (+71.2 bps YTD) • WTI en **$77.81** (+35.51% YTD) • Oro en **$3650.5** (-15.91% YTD) • Soja en **$459.48/t** (+21.35% YTD).
+- **Drivers globales (tasas y commodities):** Tasa US 10Y en **4.87%** (+70.2 bps YTD) • WTI en **$78.02** (+35.88% YTD) • Oro en **$3636.1** (-16.24% YTD) • Soja en **$455.44/t** (+20.28% YTD).
 - **Alertas activas (4):** USD/UYU en máximo anual (100% del rango 52S); USD/ARS Blue en máximo anual (98% del rango 52S); DXY en máximo anual (100% del rango 52S).
 
 ## 🚨 Radar de Alertas del Día
 - **[HIGH] USD/UYU en máximo anual (100% del rango 52S):** Cierre en 41.81 (+7.08% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
 - **[HIGH] USD/ARS Blue en máximo anual (98% del rango 52S):** Cierre en 1705.0 (+11.44% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
-- **[HIGH] DXY en máximo anual (100% del rango 52S):** Cierre en 106.41 (+8.28% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
-- **[MEDIUM] Presión semanal acumulada en WTI Oil (-5.12% en 5D):** Volatilidad 20D actual: 38.5%. *(Monitorear impacto en capital de trabajo y márgenes de la semana.)*
+- **[HIGH] DXY en máximo anual (100% del rango 52S):** Cierre en 106.58 (+8.44% YTD). *(Revisar cobertura cambiaria, costos de reposición o ajuste de listas de precios.)*
+- **[MEDIUM] Movimiento diario atípico en DXY (+0.81%):** Desvío de +2.1σ respecto a su volatilidad de últimos 20 días hábiles. *(Validar si responde a shock global (DXY/US 10Y) o evento puntual antes de fijar precio.)*
 - **[INFO] Tipo de cambio por encima de la UI (+2.21 p.p. YTD):** USD/UYU +7.08% YTD vs. UI (BCU) +4.87% YTD. *(Mejora competitividad exportadora; vigilar traslado a precios de bienes importados.)*
 
 ---
@@ -28,18 +28,18 @@ Pipeline automatizado en Python orientado a **decisión financiera y gestión de
 | Activo       | Unidad        |    Último | Var 1D   | Var 5D   | YTD       | 1A        | Vol 20D   | Z-Score 1D   | Rango 52S                |
 |:-------------|:--------------|----------:|:---------|:---------|:----------|:----------|:----------|:-------------|:-------------------------|
 | USD/UYU      | UYU           |   41.81   | +0.00%   | +1.18%   | +7.08%    | +6.74%    | 4.2%      | -0.6σ        | 37.45 – 41.81 (100%)     |
-| USD/BRL      | BRL           |    5.77   | -0.07%   | +0.96%   | +5.28%    | +6.50%    | 17.9%     | -0.1σ        | 4.91 – 5.95 (82%)        |
+| USD/BRL      | BRL           |    5.77   | +0.00%   | +1.03%   | +5.36%    | +6.58%    | 17.9%     | +0.0σ        | 4.91 – 5.95 (83%)        |
 | BRL/UYU      | UYU/BRL       |    7.6    | +0.00%   | -0.30%   | +1.82%    | +0.53%    | 21.1%     | +0.0σ        | 7.19 – 8.38 (35%)        |
-| USD/ARS      | ARS (Oficial) | 1621      | -0.46%   | -0.02%   | +11.68%   | +12.71%   | 20.4%     | -0.6σ        | 1354.73 – 1628.49 (97%)  |
+| USD/ARS      | ARS (Oficial) | 1620      | -0.52%   | -0.08%   | +11.61%   | +12.64%   | 20.4%     | -0.6σ        | 1354.73 – 1628.49 (97%)  |
 | USD/ARS MEP  | ARS (MEP)     | 1672.6    | +0.45%   | -0.11%   | +11.40%   | +11.40%   | 24.6%     | +0.2σ        | 1396.50 – 1743.10 (80%)  |
 | USD/ARS Blue | ARS (Blue)    | 1705      | +0.00%   | +1.79%   | +11.44%   | +13.67%   | 12.6%     | -0.4σ        | 1390.00 – 1710.00 (98%)  |
 | UI (BCU)     | UYU/UI        |    6.7363 | +0.01%   | +0.07%   | +4.87%    | +4.94%    | 0.2%      | n/a          | 6.42 – 6.74 (100%)       |
 | UR (BCU)     | UYU/UR        | 1951.01   | +0.00%   | +0.00%   | +5.94%    | +5.94%    | 0.4%      | n/a          | 1841.56 – 1951.01 (100%) |
-| DXY          | Índice        |  106.41   | +0.66%   | +1.68%   | +8.28%    | +8.42%    | 5.5%      | +1.7σ        | 96.22 – 106.41 (100%)    |
-| WTI Oil      | USD/bbl       |   77.81   | +2.27%   | -5.12%   | +35.51%   | +40.78%   | 38.5%     | +1.2σ        | 55.27 – 112.95 (39%)     |
-| Gold         | USD/oz        | 3650.5    | -2.34%   | -3.98%   | -15.91%   | -15.74%   | 31.5%     | -1.1σ        | 3515.40 – 5318.40 (7%)   |
-| Soja         | USD/t         |  459.48   | +0.81%   | -1.50%   | +21.35%   | +17.67%   | 12.2%     | +1.0σ        | 375.98 – 487.96 (75%)    |
-| US 10Y Yield | % anual       |    4.88   | +3.6 bps | -6.2 bps | +71.2 bps | +72.6 bps | 5.6 bps/d | +0.9σ        | 3.96 – 5.31 (68%)        |
+| DXY          | Índice        |  106.58   | +0.81%   | +1.84%   | +8.44%    | +8.59%    | 5.7%      | +2.1σ        | 96.22 – 106.58 (100%)    |
+| WTI Oil      | USD/bbl       |   78.02   | +2.55%   | -4.87%   | +35.88%   | +41.16%   | 38.8%     | +1.3σ        | 55.27 – 112.95 (39%)     |
+| Gold         | USD/oz        | 3636.1    | -2.73%   | -4.36%   | -16.24%   | -16.07%   | 31.9%     | -1.3σ        | 3515.40 – 5318.40 (7%)   |
+| Soja         | USD/t         |  455.44   | -0.08%   | -2.36%   | +20.28%   | +16.63%   | 12.0%     | -0.2σ        | 375.98 – 487.96 (71%)    |
+| US 10Y Yield | % anual       |    4.87   | +2.6 bps | -7.2 bps | +70.2 bps | +71.6 bps | 5.5 bps/d | +0.7σ        | 3.96 – 5.31 (67%)        |
 
 ## 📈 Tablero Ejecutivo (4 Vistas)
 ![Dashboard Macro](./output/macro_dashboard.png)

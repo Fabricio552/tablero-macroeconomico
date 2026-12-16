@@ -623,6 +623,12 @@ def test_generate_interactive_dashboard_includes_explanations_and_simulator_help
     assert 'value="1.000.000"' in content
     assert 'id="fix-c-sum-btn"' in content
     assert 'id="fix-r-sum-btn"' in content
+    assert 'id="c-uyu"' in content
+    assert "En UYU (ajustan por UI)" in content
+    assert "Locales (UYU / UI)" not in content
+    assert "Insumos Brasil" in content
+    assert 'id="brasil-info-btn"' in content
+    assert 'id="brasil-info-box"' in content
 
 
 def test_alerts_card_renders_all_active_alerts_matching_counter():

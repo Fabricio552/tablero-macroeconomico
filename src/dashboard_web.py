@@ -1033,6 +1033,54 @@ def generate_interactive_dashboard(
       color: var(--ink);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }}
+    .info-icon-btn {{
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }}
+    .info-icon-btn:hover, .info-icon-btn[aria-expanded="true"] {{
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #eff6ff;
+    }}
+    .profile-info-box {{
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-left: 3px solid var(--accent);
+      border-radius: 9px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: #334155;
+      line-height: 1.5;
+    }}
+    .profile-info-box[hidden] {{ display: none; }}
+    .profile-info-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }}
+    .profile-info-head strong {{ color: var(--ink); font-size: 0.85rem; }}
+    .profile-info-box p {{ margin: 0; }}
+    .profile-info-box code {{
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+    }}
     .sim-stress {{
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -1098,6 +1146,8 @@ def generate_interactive_dashboard(
       border-radius: 10px;
       padding: 13px 14px;
       background: var(--surface);
+      display: flex;
+      flex-direction: column;
     }}
     .sim-group h3 {{
       margin: 0 0 10px;
@@ -1129,7 +1179,8 @@ def generate_interactive_dashboard(
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: auto;
+      padding-top: 6px;
       flex-wrap: wrap;
     }}
     .sim-sum-row .sim-note {{ margin-top: 0; font-weight: 500; }}
@@ -1428,8 +1479,9 @@ def generate_interactive_dashboard(
             <div class="seg">
               <button type="button" class="sim-btn active" data-preset="importadora">Importadora</button>
               <button type="button" class="sim-btn" data-preset="exportadora">Exportadora</button>
-              <button type="button" class="sim-btn" data-preset="brasil">Brasil</button>
+              <button type="button" class="sim-btn" data-preset="brasil">Insumos Brasil</button>
             </div>
+            <button type="button" class="info-icon-btn" id="brasil-info-btn" aria-expanded="false" aria-controls="brasil-info-box" title="¿Por qué está el perfil Insumos Brasil?">?</button>
           </div>
           <div class="seg-group">
             <span class="seg-lbl">Horizonte</span>
@@ -1440,6 +1492,16 @@ def generate_interactive_dashboard(
               <button type="button" class="horizon-btn" data-horizon="custom">Escenario futuro</button>
             </div>
           </div>
+        </div>
+
+        <div class="profile-info-box" id="brasil-info-box" hidden>
+          <div class="profile-info-head">
+            <strong>¿Por qué está el perfil Insumos Brasil?</strong>
+            <button type="button" class="link-btn" id="close-brasil-info-btn" style="padding:2px 6px;">Cerrar</button>
+          </div>
+          <p>
+            Brasil es uno de los principales proveedores de mercadería e insumos para empresas uruguayas, y el real (<code>BRL/UYU</code>) se mueve muy distinto al dólar (<code>USD/UYU</code>) y con mayor volatilidad. Este perfil simula una empresa uruguaya que compra fuerte en reales (<strong>45% BRL</strong>, <strong>20% USD</strong>, <strong>20% UI</strong>, <strong>15% UYU fijos</strong>) y vende en pesos, para medir el costo real de reposición sin engañarse mirando solo el dólar.
+          </p>
         </div>
 
         <div class="sim-stress" id="sim-stress-box" hidden>
@@ -1474,7 +1536,8 @@ def generate_interactive_dashboard(
                 <h3>Costos (% del total)</h3>
                 <div class="sim-row"><label for="c-usd">En USD</label><input id="c-usd" type="number" min="0" max="100" value="75" /></div>
                 <div class="sim-row"><label for="c-brl">En BRL</label><input id="c-brl" type="number" min="0" max="100" value="0" /></div>
-                <div class="sim-row"><label for="c-ui">Locales (UYU / UI)</label><input id="c-ui" type="number" min="0" max="100" value="25" /></div>
+                <div class="sim-row"><label for="c-ui">En UYU (ajustan por UI)</label><input id="c-ui" type="number" min="0" max="100" value="15" /></div>
+                <div class="sim-row"><label for="c-uyu">En UYU fijos</label><input id="c-uyu" type="number" min="0" max="100" value="10" /></div>
                 <div class="sim-sum-row">
                   <span class="sim-note" id="c-sum-note">Total: 100%</span>
                   <button type="button" class="sum-fix-btn" id="fix-c-sum-btn" hidden>Ajustar a 100%</button>
@@ -1555,7 +1618,7 @@ def generate_interactive_dashboard(
             <div class="guide-grid">
               <div class="guide-item">
                 <strong>Ponderación de costos e ingresos</strong>
-                Los pesos se normalizan al 100% y se multiplican por la variación del horizonte elegido (5D, YTD, 1A o escenario futuro). Los ingresos en <code>UYU fijos</code> varían <code>0%</code>.
+                Cada porcentaje se multiplica por la variación del horizonte elegido (5D, YTD, 1A o escenario futuro); si no suman 100%, se usa proporción automática. Los costos e ingresos en <code>UYU fijos</code> varían <code>0%</code>, mientras que <code>En UYU (ajustan por UI)</code> acompaña la UI del BCU.
               </div>
               <div class="guide-item">
                 <strong>Efecto neto sobre margen</strong>
@@ -1631,9 +1694,9 @@ def generate_interactive_dashboard(
     const CSV_TEXT = {csv_payload_json};
     const SIM_STORAGE_KEY = "macro_sim_profile_v1";
     const PRESETS = {{
-      importadora: {{ cUsd: 75, cBrl: 0, cUi: 25, rUsd: 0, rBrl: 0, rUyu: 100 }},
-      exportadora: {{ cUsd: 35, cBrl: 0, cUi: 65, rUsd: 90, rBrl: 0, rUyu: 10 }},
-      brasil:      {{ cUsd: 20, cBrl: 45, cUi: 35, rUsd: 0, rBrl: 0, rUyu: 100 }},
+      importadora: {{ cUsd: 75, cBrl: 0, cUi: 15, cUyu: 10, rUsd: 0, rBrl: 0, rUyu: 100 }},
+      exportadora: {{ cUsd: 35, cBrl: 0, cUi: 45, cUyu: 20, rUsd: 90, rBrl: 0, rUyu: 10 }},
+      brasil:      {{ cUsd: 20, cBrl: 45, cUi: 20, cUyu: 15, rUsd: 0, rBrl: 0, rUyu: 100 }},
     }};
     const HORIZON_LABELS = {{
       "5d": "Últimos 5 días hábiles",
@@ -1645,7 +1708,7 @@ def generate_interactive_dashboard(
     const SPOT_BRL = (SIM_DATA.brl_uyu && SIM_DATA.brl_uyu.spot > 0) ? SIM_DATA.brl_uyu.spot : 7.5;
     let currentHorizon = "ytd";
     let currentPreset = "importadora";
-    let lastSimWeights = {{ wCUsd: 0.75, wCBrl: 0, wCUi: 0.25, wRUsd: 0, wRBrl: 0 }};
+    let lastSimWeights = {{ wCUsd: 0.75, wCBrl: 0, wCUi: 0.15, wRUsd: 0, wRBrl: 0 }};
 
     function val(id) {{ return Math.max(0, Number(document.getElementById(id).value) || 0); }}
     function parseSales(raw) {{
@@ -1721,6 +1784,7 @@ def generate_interactive_dashboard(
           cUsd: document.getElementById("c-usd").value,
           cBrl: document.getElementById("c-brl").value,
           cUi: document.getElementById("c-ui").value,
+          cUyu: document.getElementById("c-uyu").value,
           rUsd: document.getElementById("r-usd").value,
           rBrl: document.getElementById("r-brl").value,
           rUyu: document.getElementById("r-uyu").value,
@@ -1744,7 +1808,7 @@ def generate_interactive_dashboard(
         const p = JSON.parse(raw);
         if (!p || typeof p !== "object") return false;
         const fieldMap = [
-          ["c-usd", p.cUsd], ["c-brl", p.cBrl], ["c-ui", p.cUi],
+          ["c-usd", p.cUsd], ["c-brl", p.cBrl], ["c-ui", p.cUi], ["c-uyu", p.cUyu],
           ["r-usd", p.rUsd], ["r-brl", p.rBrl], ["r-uyu", p.rUyu],
           ["s-margin", p.margin],
           ["f-usd", p.fUsd], ["f-brl", p.fBrl], ["f-ui", p.fUi],
@@ -1754,6 +1818,9 @@ def generate_interactive_dashboard(
             document.getElementById(id).value = v;
           }}
         }});
+        if (p.cUyu === undefined || p.cUyu === null || p.cUyu === "") {{
+          document.getElementById("c-uyu").value = 0;
+        }}
         if (p.sales !== undefined && p.sales !== null && String(p.sales).trim() !== "") {{
           document.getElementById("s-sales").value = fmtThousands(parseSales(p.sales));
         }}
@@ -1780,6 +1847,7 @@ def generate_interactive_dashboard(
       document.getElementById("c-usd").value = p.cUsd;
       document.getElementById("c-brl").value = p.cBrl;
       document.getElementById("c-ui").value = p.cUi;
+      document.getElementById("c-uyu").value = p.cUyu;
       document.getElementById("r-usd").value = p.rUsd;
       document.getElementById("r-brl").value = p.rBrl;
       document.getElementById("r-uyu").value = p.rUyu;
@@ -1946,9 +2014,9 @@ def generate_interactive_dashboard(
       const isCustom = h === "custom";
       document.getElementById("sim-stress-box").hidden = !isCustom;
 
-      const cUsd = val("c-usd"), cBrl = val("c-brl"), cUi = val("c-ui");
+      const cUsd = val("c-usd"), cBrl = val("c-brl"), cUi = val("c-ui"), cUyu = val("c-uyu");
       const rUsd = val("r-usd"), rBrl = val("r-brl"), rUyu = val("r-uyu");
-      const cRawSum = cUsd + cBrl + cUi;
+      const cRawSum = cUsd + cBrl + cUi + cUyu;
       const rRawSum = rUsd + rBrl + rUyu;
       const cSum = cRawSum || 1;
       const rSum = rRawSum || 1;
@@ -1972,7 +2040,7 @@ def generate_interactive_dashboard(
         dUi  = SIM_DATA.ui_bcu[h] || 0;
       }}
 
-      const costPct = (cUsd / cSum) * dUsd + (cBrl / cSum) * dBrl + (cUi / cSum) * dUi;
+      const costPct = (cUsd / cSum) * dUsd + (cBrl / cSum) * dBrl + (cUi / cSum) * dUi + (cUyu / cSum) * 0;
       const revPct  = (rUsd / rSum) * dUsd + (rBrl / rSum) * dBrl + (rUyu / rSum) * 0;
       const netEffect = (((1 + revPct / 100) / (1 + costPct / 100)) - 1) * 100;
 
@@ -2025,6 +2093,7 @@ def generate_interactive_dashboard(
       const wCUsd = ((cUsd / cSum) * 100).toFixed(0);
       const wCBrl = ((cBrl / cSum) * 100).toFixed(0);
       const wCUi  = ((cUi / cSum) * 100).toFixed(0);
+      const wCUyu = ((cUyu / cSum) * 100).toFixed(0);
       const wRUsd = ((rUsd / rSum) * 100).toFixed(0);
       const wRBrl = ((rBrl / rSum) * 100).toFixed(0);
       const wRUyu = ((rUyu / rSum) * 100).toFixed(0);
@@ -2033,7 +2102,8 @@ def generate_interactive_dashboard(
       document.getElementById("live-cost-formula").textContent =
         wCUsd + "% × USD/UYU (" + fmtPct(dUsd, 2) + ") + " +
         wCBrl + "% × BRL/UYU (" + fmtPct(dBrl, 2) + ") + " +
-        wCUi + "% × UI (" + fmtPct(dUi, 2) + ") = " + fmtPct(costPct, 2);
+        wCUi + "% × UI (" + fmtPct(dUi, 2) + ") + " +
+        wCUyu + "% × UYU fijo (0.00%) = " + fmtPct(costPct, 2);
       document.getElementById("live-rev-formula").textContent =
         wRUsd + "% × USD/UYU (" + fmtPct(dUsd, 2) + ") + " +
         wRBrl + "% × BRL/UYU (" + fmtPct(dBrl, 2) + ") + " +
@@ -2046,8 +2116,8 @@ def generate_interactive_dashboard(
       if (pHorizon) {{
         pHorizon.textContent = HORIZON_LABELS[h] || h;
         document.getElementById("print-sim-weights").textContent =
-          "Costos " + wCUsd + "% USD / " + wCBrl + "% BRL / " + wCUi + "% UI · " +
-          "Ingresos " + wRUsd + "% USD / " + wRBrl + "% BRL / " + wRUyu + "% UYU";
+          "Costos " + wCUsd + "% USD / " + wCBrl + "% BRL / " + wCUi + "% UI / " + wCUyu + "% UYU fijo · " +
+          "Ingresos " + wRUsd + "% USD / " + wRBrl + "% BRL / " + wRUyu + "% UYU fijo";
         document.getElementById("print-sim-cost").textContent = kpiCost.textContent;
         document.getElementById("print-sim-rev").textContent = kpiRev.textContent;
         document.getElementById("print-sim-margin").textContent = kpiMargin.textContent;
@@ -2099,6 +2169,21 @@ def generate_interactive_dashboard(
       if (ev.target === helpDialog) helpDialog.close();
     }});
 
+    const brasilInfoBtn = document.getElementById("brasil-info-btn");
+    const brasilInfoBox = document.getElementById("brasil-info-box");
+    const closeBrasilInfoBtn = document.getElementById("close-brasil-info-btn");
+    function setBrasilInfoOpen(open) {{
+      if (!brasilInfoBox || !brasilInfoBtn) return;
+      brasilInfoBox.hidden = !open;
+      brasilInfoBtn.setAttribute("aria-expanded", String(open));
+    }}
+    if (brasilInfoBtn) {{
+      brasilInfoBtn.addEventListener("click", () => setBrasilInfoOpen(brasilInfoBox.hidden));
+    }}
+    if (closeBrasilInfoBtn) {{
+      closeBrasilInfoBtn.addEventListener("click", () => setBrasilInfoOpen(false));
+    }}
+
     document.querySelectorAll(".horizon-btn").forEach((btn) => {{
       btn.addEventListener("click", () => setHorizon(btn.dataset.horizon));
     }});
@@ -2117,6 +2202,7 @@ def generate_interactive_dashboard(
         document.getElementById("c-usd").value = p.cUsd;
         document.getElementById("c-brl").value = p.cBrl;
         document.getElementById("c-ui").value = p.cUi;
+        document.getElementById("c-uyu").value = p.cUyu;
         document.getElementById("r-usd").value = p.rUsd;
         document.getElementById("r-brl").value = p.rBrl;
         document.getElementById("r-uyu").value = p.rUyu;
@@ -2124,7 +2210,7 @@ def generate_interactive_dashboard(
       }});
     }});
 
-    ["c-usd", "c-brl", "c-ui", "r-usd", "r-brl", "r-uyu"].forEach((id) => {{
+    ["c-usd", "c-brl", "c-ui", "c-uyu", "r-usd", "r-brl", "r-uyu"].forEach((id) => {{
       const onWeightChange = () => {{
         setActivePresetUI("custom");
         recalcSim(true);
@@ -2148,7 +2234,7 @@ def generate_interactive_dashboard(
       recalcSim(true);
     }});
 
-    document.getElementById("fix-c-sum-btn").addEventListener("click", () => normalizeGroupTo100(["c-usd", "c-brl", "c-ui"]));
+    document.getElementById("fix-c-sum-btn").addEventListener("click", () => normalizeGroupTo100(["c-usd", "c-brl", "c-ui", "c-uyu"]));
     document.getElementById("fix-r-sum-btn").addEventListener("click", () => normalizeGroupTo100(["r-usd", "r-brl", "r-uyu"]));
 
     document.getElementById("reset-sim-btn").addEventListener("click", resetSimProfile);
