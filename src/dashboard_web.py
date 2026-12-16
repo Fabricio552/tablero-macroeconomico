@@ -206,20 +206,24 @@ def _render_alert_item(a: dict[str, str]) -> str:
 
 
 def _build_brief_and_alerts_html(brief: list[str], alerts: list[dict[str, str]]) -> str:
-    """Render concise Morning Brief and clean minimal alert cards (top 3 visible, rest collapsible)."""
+    """Render concise Morning Brief and clean minimal alert cards (top 3 visible, all remaining collapsible)."""
     brief_items = "".join(f"<li>{_markdown_inline_to_html(b)}</li>" for b in brief)
-    visible_alerts = "".join(_render_alert_item(a) for a in alerts[:3])
+    active_alerts = [a for a in alerts if a.get("severity") in ("high", "medium")]
+    display_alerts = active_alerts if active_alerts else alerts
+
+    visible_alerts = "".join(_render_alert_item(a) for a in display_alerts[:3])
     extra_html = ""
-    if len(alerts) > 3:
-        extra_items = "".join(_render_alert_item(a) for a in alerts[3:6])
+    remaining = display_alerts[3:]
+    if remaining:
+        extra_items = "".join(_render_alert_item(a) for a in remaining)
         extra_html = (
             f'<details class="more-alerts">'
-            f"<summary>Ver {len(alerts[3:6])} alerta(s) adicional(es)</summary>"
+            f"<summary>Ver {len(remaining)} alerta(s) adicional(es)</summary>"
             f'<div class="alert-list" style="margin-top:8px;">{extra_items}</div>'
             "</details>"
         )
 
-    active_count = sum(1 for a in alerts if a.get("severity") in ("high", "medium"))
+    active_count = len(active_alerts)
     badge_txt = f"{active_count} activas" if active_count else "Sin alertas"
     return f"""
     <section class="exec-grid">
@@ -1120,6 +1124,27 @@ def generate_interactive_dashboard(
       font-variant-numeric: tabular-nums;
     }}
     .sim-note {{ font-size: 0.77rem; color: var(--muted); margin-top: 4px; }}
+    .sim-sum-row {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }}
+    .sim-sum-row .sim-note {{ margin-top: 0; font-weight: 500; }}
+    .sum-fix-btn {{
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .sum-fix-btn:hover {{ background: #fde68a; }}
+    .sum-fix-btn[hidden] {{ display: none; }}
     .sim-cash-box {{
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -1132,14 +1157,16 @@ def generate_interactive_dashboard(
       font-size: 0.84rem;
     }}
     .sim-cash-box label {{ display: flex; align-items: center; gap: 6px; color: #334155; font-weight: 500; }}
-    .sim-cash-box input[type="number"] {{
-      width: 112px;
-      padding: 5px 7px;
+    .sim-cash-box input[type="number"], .sim-cash-box input[type="text"] {{
+      width: 124px;
+      padding: 5px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       text-align: right;
       background: var(--surface);
       font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink);
     }}
     /* Unified Simulator Result Panel */
     .result-panel {{
@@ -1448,19 +1475,25 @@ def generate_interactive_dashboard(
                 <div class="sim-row"><label for="c-usd">En USD</label><input id="c-usd" type="number" min="0" max="100" value="75" /></div>
                 <div class="sim-row"><label for="c-brl">En BRL</label><input id="c-brl" type="number" min="0" max="100" value="0" /></div>
                 <div class="sim-row"><label for="c-ui">Locales (UYU / UI)</label><input id="c-ui" type="number" min="0" max="100" value="25" /></div>
-                <div class="sim-note" id="c-sum-note">Suma: 100%</div>
+                <div class="sim-sum-row">
+                  <span class="sim-note" id="c-sum-note">Total: 100%</span>
+                  <button type="button" class="sum-fix-btn" id="fix-c-sum-btn" hidden>Ajustar a 100%</button>
+                </div>
               </div>
               <div class="sim-group">
                 <h3>Ingresos (% del total)</h3>
                 <div class="sim-row"><label for="r-usd">En USD</label><input id="r-usd" type="number" min="0" max="100" value="0" /></div>
                 <div class="sim-row"><label for="r-brl">En BRL</label><input id="r-brl" type="number" min="0" max="100" value="0" /></div>
                 <div class="sim-row"><label for="r-uyu">En UYU fijos</label><input id="r-uyu" type="number" min="0" max="100" value="100" /></div>
-                <div class="sim-note" id="r-sum-note">Suma: 100%</div>
+                <div class="sim-sum-row">
+                  <span class="sim-note" id="r-sum-note">Total: 100%</span>
+                  <button type="button" class="sum-fix-btn" id="fix-r-sum-btn" hidden>Ajustar a 100%</button>
+                </div>
               </div>
             </div>
             <div class="sim-cash-box">
               <span class="seg-lbl">Caja mensual</span>
-              <label for="s-sales">Facturación (UYU) <input id="s-sales" type="number" min="0" step="50000" value="1000000" /></label>
+              <label for="s-sales">Facturación (UYU) <input id="s-sales" type="text" inputmode="numeric" value="1.000.000" autocomplete="off" /></label>
               <label for="s-margin">Margen (%) <input id="s-margin" type="number" min="1" max="95" step="1" value="20" style="width:66px;" /></label>
             </div>
           </div>
@@ -1615,6 +1648,63 @@ def generate_interactive_dashboard(
     let lastSimWeights = {{ wCUsd: 0.75, wCBrl: 0, wCUi: 0.25, wRUsd: 0, wRBrl: 0 }};
 
     function val(id) {{ return Math.max(0, Number(document.getElementById(id).value) || 0); }}
+    function parseSales(raw) {{
+      const digits = String(raw === undefined || raw === null ? "" : raw).replace(/\\D/g, "");
+      return digits ? Number(digits) : 0;
+    }}
+    function fmtThousands(n) {{
+      const num = Math.max(0, Math.round(Number(n) || 0));
+      return num.toLocaleString("es-UY");
+    }}
+    function formatSalesField(el, preserveCaret) {{
+      const raw = el.value;
+      const caret = el.selectionStart || 0;
+      const digitsBefore = raw.slice(0, caret).replace(/\\D/g, "").length;
+      const digits = raw.replace(/\\D/g, "");
+      if (!digits) {{
+        el.value = "";
+        return;
+      }}
+      const formatted = Number(digits).toLocaleString("es-UY");
+      el.value = formatted;
+      if (preserveCaret && typeof el.setSelectionRange === "function") {{
+        let seen = 0, pos = formatted.length;
+        for (let i = 0; i < formatted.length; i++) {{
+          if (/\\d/.test(formatted[i])) seen++;
+          if (seen === digitsBefore) {{ pos = i + 1; break; }}
+        }}
+        if (digitsBefore === 0) pos = 0;
+        el.setSelectionRange(pos, pos);
+      }}
+    }}
+    function normalizeGroupTo100(ids) {{
+      const nums = ids.map((id) => val(id));
+      const total = nums.reduce((acc, n) => acc + n, 0);
+      if (total <= 0) return;
+      const scaled = nums.map((n) => Math.floor((n / total) * 100));
+      let diff = 100 - scaled.reduce((acc, n) => acc + n, 0);
+      const remainders = nums.map((n, i) => [((n / total) * 100) - scaled[i], i]).sort((a, b) => b[0] - a[0]);
+      for (let k = 0; k < diff; k++) scaled[remainders[k % remainders.length][1]] += 1;
+      ids.forEach((id, i) => {{ document.getElementById(id).value = scaled[i]; }});
+      recalcSim(true);
+    }}
+    function updateSumFeedback(rawSum, noteId, btnId) {{
+      const note = document.getElementById(noteId);
+      const btn = document.getElementById(btnId);
+      if (Math.abs(rawSum - 100) < 0.01) {{
+        note.textContent = "Total: 100% ✓";
+        note.style.color = "#047857";
+        if (btn) btn.hidden = true;
+      }} else if (rawSum <= 0) {{
+        note.textContent = "Ingresá al menos un porcentaje (> 0%)";
+        note.style.color = "#b45309";
+        if (btn) btn.hidden = true;
+      }} else {{
+        note.textContent = "Suma: " + rawSum.toFixed(0) + "% (debe dar 100% · usa proporción)";
+        note.style.color = "#b45309";
+        if (btn) btn.hidden = false;
+      }}
+    }}
     function fmtPct(n, dec) {{ return (n >= 0 ? "+" : "") + n.toFixed(dec) + "%"; }}
 
     function setActivePresetUI(presetName) {{
@@ -1634,7 +1724,7 @@ def generate_interactive_dashboard(
           rUsd: document.getElementById("r-usd").value,
           rBrl: document.getElementById("r-brl").value,
           rUyu: document.getElementById("r-uyu").value,
-          sales: document.getElementById("s-sales").value,
+          sales: String(parseSales(document.getElementById("s-sales").value)),
           margin: document.getElementById("s-margin").value,
           horizon: currentHorizon,
           fUsd: document.getElementById("f-usd").value,
@@ -1656,7 +1746,7 @@ def generate_interactive_dashboard(
         const fieldMap = [
           ["c-usd", p.cUsd], ["c-brl", p.cBrl], ["c-ui", p.cUi],
           ["r-usd", p.rUsd], ["r-brl", p.rBrl], ["r-uyu", p.rUyu],
-          ["s-sales", p.sales], ["s-margin", p.margin],
+          ["s-margin", p.margin],
           ["f-usd", p.fUsd], ["f-brl", p.fBrl], ["f-ui", p.fUi],
         ];
         fieldMap.forEach(([id, v]) => {{
@@ -1664,6 +1754,9 @@ def generate_interactive_dashboard(
             document.getElementById(id).value = v;
           }}
         }});
+        if (p.sales !== undefined && p.sales !== null && String(p.sales).trim() !== "") {{
+          document.getElementById("s-sales").value = fmtThousands(parseSales(p.sales));
+        }}
         setActivePresetUI(typeof p.preset === "string" ? p.preset : "custom");
         if (p.horizon && HORIZON_LABELS[p.horizon]) {{
           currentHorizon = p.horizon;
@@ -1690,7 +1783,7 @@ def generate_interactive_dashboard(
       document.getElementById("r-usd").value = p.rUsd;
       document.getElementById("r-brl").value = p.rBrl;
       document.getElementById("r-uyu").value = p.rUyu;
-      document.getElementById("s-sales").value = 1000000;
+      document.getElementById("s-sales").value = fmtThousands(1000000);
       document.getElementById("s-margin").value = 20;
       setActivePresetUI("importadora");
       applyStressPreset("base");
@@ -1855,11 +1948,13 @@ def generate_interactive_dashboard(
 
       const cUsd = val("c-usd"), cBrl = val("c-brl"), cUi = val("c-ui");
       const rUsd = val("r-usd"), rBrl = val("r-brl"), rUyu = val("r-uyu");
-      const cSum = cUsd + cBrl + cUi || 1;
-      const rSum = rUsd + rBrl + rUyu || 1;
+      const cRawSum = cUsd + cBrl + cUi;
+      const rRawSum = rUsd + rBrl + rUyu;
+      const cSum = cRawSum || 1;
+      const rSum = rRawSum || 1;
 
-      document.getElementById("c-sum-note").textContent = "Suma: " + (cUsd + cBrl + cUi).toFixed(0) + "% (normalizado al 100%)";
-      document.getElementById("r-sum-note").textContent = "Suma: " + (rUsd + rBrl + rUyu).toFixed(0) + "% (normalizado al 100%)";
+      updateSumFeedback(cRawSum, "c-sum-note", "fix-c-sum-btn");
+      updateSumFeedback(rRawSum, "r-sum-note", "fix-r-sum-btn");
 
       let dUsd = 0, dBrl = 0, dUi = 0;
       if (isCustom) {{
@@ -1903,7 +1998,7 @@ def generate_interactive_dashboard(
         kpiMsg.textContent = "Impacto acotado en el período seleccionado.";
       }}
 
-      const salesUyu = val("s-sales");
+      const salesUyu = parseSales(document.getElementById("s-sales").value);
       const baseMarginPct = Math.min(95, val("s-margin"));
       const baseCostRatio = 1 - baseMarginPct / 100;
       const cashDelta = salesUyu * ((revPct / 100) - baseCostRatio * (costPct / 100));
@@ -2038,10 +2133,23 @@ def generate_interactive_dashboard(
       document.getElementById(id).addEventListener("change", onWeightChange);
     }});
 
-    ["f-usd", "f-brl", "f-ui", "s-sales", "s-margin"].forEach((id) => {{
+    ["f-usd", "f-brl", "f-ui", "s-margin"].forEach((id) => {{
       document.getElementById(id).addEventListener("input", () => recalcSim(true));
       document.getElementById(id).addEventListener("change", () => recalcSim(true));
     }});
+
+    const salesInput = document.getElementById("s-sales");
+    salesInput.addEventListener("input", () => {{
+      formatSalesField(salesInput, true);
+      recalcSim(true);
+    }});
+    salesInput.addEventListener("blur", () => {{
+      salesInput.value = fmtThousands(parseSales(salesInput.value));
+      recalcSim(true);
+    }});
+
+    document.getElementById("fix-c-sum-btn").addEventListener("click", () => normalizeGroupTo100(["c-usd", "c-brl", "c-ui"]));
+    document.getElementById("fix-r-sum-btn").addEventListener("click", () => normalizeGroupTo100(["r-usd", "r-brl", "r-uyu"]));
 
     document.getElementById("reset-sim-btn").addEventListener("click", resetSimProfile);
     document.getElementById("print-pdf-btn").addEventListener("click", () => {{

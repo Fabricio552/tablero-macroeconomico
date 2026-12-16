@@ -620,6 +620,24 @@ def test_generate_interactive_dashboard_includes_explanations_and_simulator_help
     assert "@media print" in content
     assert ".table-wrap { overflow: visible !important; }" in content
     assert "window.print()" in content
+    assert 'value="1.000.000"' in content
+    assert 'id="fix-c-sum-btn"' in content
+    assert 'id="fix-r-sum-btn"' in content
+
+
+def test_alerts_card_renders_all_active_alerts_matching_counter():
+    from src.dashboard_web import _build_brief_and_alerts_html
+
+    fake_alerts = [
+        {"severity": "high" if i < 4 else "medium", "asset": f"A{i}", "title": f"Alert {i}", "detail": "D", "action": "Act"}
+        for i in range(9)
+    ] + [{"severity": "info", "asset": "USD vs UI", "title": "Info note", "detail": "D", "action": "Act"}]
+
+    rendered = _build_brief_and_alerts_html(["Resumen"], fake_alerts)
+    assert "9 activas" in rendered
+    assert "Ver 6 alerta(s) adicional(es)" in rendered
+    assert "Alert 8" in rendered
+    assert "Info note" not in rendered
 
 
 def test_modular_imports_and_backward_compatibility():
