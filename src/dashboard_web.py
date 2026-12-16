@@ -1291,30 +1291,43 @@ def generate_interactive_dashboard(
       .workspace-nav {{ width: 100%; justify-content: space-between; }}
       .nav-tab {{ flex: 1; justify-content: center; padding: 7px 8px; }}
     }}
-    @page {{ size: A4 portrait; margin: 10mm; }}
+    @page {{ size: A4 portrait; margin: 9mm; }}
     @media print {{
+      html {{ font-size: 12px; }}
       body {{
         background: #ffffff;
         padding: 0;
-        font-size: 11px;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }}
-      main {{ max-width: 100%; gap: 10px; }}
+      main {{ max-width: 100%; gap: 9px; }}
       .top-actions, .workspace-nav, .link-btn, .more-alerts, #view-simulator, #help-dialog {{
         display: none !important;
       }}
-      #view-overview {{ display: flex !important; gap: 10px; }}
+      #view-overview {{ display: flex !important; gap: 9px; }}
       #view-charts:not([hidden]) {{ display: flex !important; break-before: page; }}
-      .kpi-strip {{ grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }}
-      .kpi-tile {{ padding: 8px 10px; break-inside: avoid; }}
-      .kt-val {{ font-size: 1.08rem; }}
-      .exec-grid {{ grid-template-columns: 1.15fr 1fr; gap: 10px; }}
-      .card {{ padding: 12px 14px; border-radius: 8px; break-inside: avoid; }}
-      table {{ font-size: 0.78rem; }}
-      th, td {{ padding: 6px 6px; }}
+      .kpi-strip {{ grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 7px; }}
+      .kpi-tile {{ padding: 7px 9px; break-inside: avoid; }}
+      .kt-val {{ font-size: 1.05rem; margin: 2px 0; }}
+      .kt-meta {{ font-size: 0.72rem; }}
+      .exec-grid {{ grid-template-columns: 1.15fr 1fr !important; gap: 9px; }}
+      .card {{ padding: 10px 12px; border-radius: 8px; break-inside: avoid; }}
+      .card-head {{ margin-bottom: 8px; }}
+      .brief-list {{ gap: 5px; font-size: 0.84rem; }}
+      .alert-list {{ gap: 5px; }}
+      .alert-item {{ padding: 6px 9px; font-size: 0.8rem; }}
+      .table-wrap {{ overflow: visible !important; }}
+      table {{ width: 100%; table-layout: auto; font-size: 9px; }}
+      th {{ font-size: 7.6px; letter-spacing: 0.01em; padding: 5px 3px; }}
+      td {{ padding: 4.5px 3px; }}
+      .pill-warn {{ font-size: 8.5px; padding: 1px 5px; }}
+      .r52 {{ gap: 4px; }}
+      .r52-txt {{ font-size: 8.2px; }}
+      .r52-track {{ width: 22px; height: 4px; }}
+      .r52-pct {{ font-size: 8.2px; min-width: 24px; }}
       .print-sim-summary {{ display: block !important; break-inside: avoid; }}
-      footer {{ font-size: 0.72rem; padding-top: 6px; }}
+      .print-sim-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 7px; }}
+      footer {{ font-size: 0.72rem; padding-top: 4px; }}
     }}
   </style>
 </head>

@@ -618,6 +618,7 @@ def test_generate_interactive_dashboard_includes_explanations_and_simulator_help
     assert 'id="print-pdf-btn"' in content
     assert 'id="print-sim-summary"' in content
     assert "@media print" in content
+    assert ".table-wrap { overflow: visible !important; }" in content
     assert "window.print()" in content
 
 
